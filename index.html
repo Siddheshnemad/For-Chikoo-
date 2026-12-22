@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For Chikoo</title>
+<meta name="claude:search" content="An anniversary surprise with a three question quiz that unlocks an envelope holding a love letter. Soft blurred purple background, pink envelope, then floating tulips, sunflowers, stars and butterflies.">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#4a1530;--paper:#fff6ee;--ink:#3b1427;--pink:#f2a3b3;--deep:#d9718a;--gold:#f4c95d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{background:#d9c8f0}
+body{margin:0;color:var(--ink);min-height:100vh;font-family:Kalam,cursive;text-align:center;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-60px;z-index:-2;background:radial-gradient(circle at 20% 20%,#f1e4ff 0 18%,transparent 42%),radial-gradient(circle at 85% 35%,#b79be3 0 16%,transparent 45%),radial-gradient(circle at 30% 80%,#f3c6e4 0 15%,transparent 45%),#d9c8f0;filter:blur(30px)}
+.fl{position:fixed;bottom:4px;z-index:-1;font-size:58px}
+.far{filter:blur(3px);opacity:.75;font-size:44px;bottom:auto}
+main{max-width:420px;margin:auto;padding:28px 18px 100px}
+h1{margin:0 0 20px}
+.env{position:relative;width:260px;height:170px;margin:50px auto 30px;background:var(--pink);border-radius:8px}
+.flap{position:absolute;top:0;left:0;right:0;height:95px;background:var(--deep);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s}
+.open .flap{transform:rotateX(180deg)}
+.seal{position:absolute;left:105px;top:65px;width:50px;height:50px;border-radius:50%;background:var(--gold);color:var(--ink);line-height:50px;font-size:22px}
+.open .seal{display:none}
+input,button{font:inherit;font-size:1.05rem;border-radius:10px;border:0;padding:12px;width:100%;box-sizing:border-box;margin-top:10px}
+input{background:var(--paper);color:var(--ink)}
+button{background:var(--gold);color:var(--ink);font-weight:700}
+.letter{background:var(--paper);color:var(--ink);border-radius:8px;padding:22px;text-align:left;white-space:pre-wrap;line-height:1.7}
+.h{position:fixed;bottom:-30px;font-size:22px;pointer-events:none;animation:up 5s linear forwards}
+@keyframes up{to{transform:translateY(-110vh);opacity:0}}
+[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.h{display:none}.flap{transition:none}}
+</style></head><body>
+<main>
+<h1 id="title">Only Chikoo can open this</h1>
+<div class="env" id="env"><div class="flap"></div><div class="seal" id="seal">🔒</div></div>
+<form id="quiz">
+<p id="q"></p>
+<input id="a" autocomplete="off" aria-labelledby="q">
+<button>Check answer</button>
+<p id="msg" role="status"></p>
+</form>
+<div class="letter" id="letter" hidden></div>
+</main>
+<script>
+// ✏️ CHANGE THESE. Add every spelling you would accept.
+const QUESTIONS = [
+ {q:"Where did I see you for the first time?", a:["college CS lab","college computer lab","college computer science lab","CS lab","computer lab","computer science lab","college lab"]},
+ {q:"On which date did I propose to you? (DD/MM/YYYY)", a:["05/09/2023","5/9/2023","05/09/23","5/9/23","5 September 2023","5 Sept 2023","5 Sep 2023","5th September 2023"]},
+ {q:"What is my favourite food?", a:["sweet","sweets","anything sweet","any sweet","something sweet","mithai","meetha","gulab jamun","rasgulla","jalebi","kaju katli","ladoo","laddu","barfi","rasmalai","chocolate","ice cream","cake"]}
+];
+const LETTER = `My dearest Chikoo,
+
+Happy anniversary. 💕
+
+Every time this day comes, I remember the very first day I saw you in the CS lab. At that time, I didn't know it would turn into such a wonderful journey.
+
+Every fight has brought us closer. This year was very tough. We had many, many fights and didn't talk for many days, but we are still together, and I am really grateful for that.
+
+You are my favourite person to talk to and my favourite place to come back to.
+
+I can't promise every day will be perfect, but I promise to keep choosing you in all of them.
+
+THANK YOU SO MUCH, BABY ❤️
+
+Forever yours`;
+
+const $ = id => document.getElementById(id);
+const clean = s => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+const wrong = ["Arre Chikoo, try again 😄", "Hmm, someone forgot? 🙈", "So close... think again 💭"];
+let i = 0, w = 0;
+const show = () => { $("q").textContent = QUESTIONS[i].q; $("a").value = ""; };
+show();
+$("quiz").onsubmit = e => {
+  e.preventDefault();
+  const v = clean($("a").value);
+  if (!QUESTIONS[i].a.some(x => clean(x) === v)) { $("msg").textContent = wrong[w++ % wrong.length]; return; }
+  i++;
+  if (i < QUESTIONS.length) { $("msg").textContent = "Yay, that's right 💖"; show(); return; }
+  $("quiz").hidden = true;
+  $("env").classList.add("open");
+  $("title").textContent = "Happy anniversary, Chikoo";
+  setTimeout(type, 900);
+  setInterval(heart, 450);
+};
+function type(){
+  $("env").hidden = true; $("letter").hidden = false;
+  const chars = Array.from(LETTER); let n = 0;
+  const t = setInterval(() => { $("letter").textContent += chars[n++]; if (n >= chars.length) clearInterval(t); }, 40);
+}
+function heart(){
+  const h = document.createElement("span");
+  h.className = "h"; h.textContent = ["🦋","⭐","🌷","🌻","💕"][Math.floor(Math.random()*5)];
+  h.style.left = Math.random()*95 + "vw";
+  document.body.appendChild(h); setTimeout(() => h.remove(), 5000);
+}
+</script></body></html>
